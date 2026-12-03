@@ -22,6 +22,7 @@ public class TheCrafterWasReplaced implements ModInitializer {
 		// Proceed with mild caution.
 
 		LOGGER.info("Hello Fabric world!");
+		DroneCommands.register();
 	}
 
 	public static Identifier id(String path) {
