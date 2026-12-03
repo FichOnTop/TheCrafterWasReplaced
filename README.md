@@ -1,2 +1,2 @@
 # TheCrafterWasReplaced
-A mod for Minecraft heavily inspired by the game 'The Farmer Was Replaced'
+A Fabric mod for Minecraft heavily inspired by the game 'The Farmer Was Replaced'
