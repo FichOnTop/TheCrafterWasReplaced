@@ -49,8 +49,8 @@ public class DroneScreen extends AbstractContainerScreen<DroneMenu> {
             for (int col = 0; col < 3; col++) {
                 drawSlotBackground(
                         graphics,
-                        this.leftPos + 62 + col * 18,
-                        this.topPos + 17 + row * 18
+                        (this.leftPos + 62 + col * 18) - 1,
+                        (this.topPos + 17 + row * 18) - 1
                 );
             }
         }
@@ -60,8 +60,8 @@ public class DroneScreen extends AbstractContainerScreen<DroneMenu> {
             for (int col = 0; col < 9; col++) {
                 drawSlotBackground(
                         graphics,
-                        this.leftPos + 8 + col * 18,
-                        this.topPos + 84 + row * 18
+                        (this.leftPos + 8 + col * 18) - 1,
+                        (this.topPos + 84 + row * 18) - 1
                 );
             }
         }
@@ -70,8 +70,8 @@ public class DroneScreen extends AbstractContainerScreen<DroneMenu> {
         for (int col = 0; col < 9; col++) {
             drawSlotBackground(
                     graphics,
-                    this.leftPos + 8 + col * 18,
-                    this.topPos + 142
+                    (this.leftPos + 8 + col * 18) - 1,
+                    (this.topPos + 142) - 1
             );
         }
     }
@@ -81,18 +81,19 @@ public class DroneScreen extends AbstractContainerScreen<DroneMenu> {
             int x,
             int y
     ) {
-        // Dark border
-        graphics.fill(
-                x, y,
-                x + 16, y + 16,
-                0xFF373737
-        );
+        // upper dark edge
+        graphics.fill(x, y, x + 18, y + 1, 0xFF555555);
 
-        // Slot surface
-        graphics.fill(
-                x + 1, y + 1,
-                x + 15, y + 15,
-                0xFF8B8B8B
-        );
+        // left dark edge
+        graphics.fill(x, y, x + 1, y + 18, 0xFF555555);
+
+        // bright lower edge
+        graphics.fill(x, y + 17, x + 18, y + 18, 0xFFFFFFFF);
+
+        // bright right edge
+        graphics.fill(x + 17, y, x + 18, y + 18, 0xFFFFFFFF);
+
+        // slot area
+        graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
     }
 }
