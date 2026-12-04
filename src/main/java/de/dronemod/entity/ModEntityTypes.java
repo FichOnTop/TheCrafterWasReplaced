@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public class ModEntityTypes {
 
@@ -18,6 +19,7 @@ public class ModEntityTypes {
             EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MISC)
                     .sized(1.0f, 1.0f),
             Mob.createMobAttributes()
+                    .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
     );
 
     private static <T extends Entity> EntityType<T> register(

@@ -26,7 +26,7 @@ public class DroneModel extends EntityModel<DroneRenderState> {
                 CubeListBuilder.create()
                         .texOffs(0, 0)
                         .addBox(-4, -4, -4, 8, 8, 8),
-                PartPose.ZERO
+                PartPose.offset(0, 16, 0)
         );
 
         return LayerDefinition.create(mesh, 32, 16);

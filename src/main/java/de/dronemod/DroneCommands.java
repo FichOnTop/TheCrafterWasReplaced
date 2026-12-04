@@ -6,8 +6,12 @@ import net.minecraft.network.chat.Component;
 import de.dronemod.entity.DroneEntity;
 import de.dronemod.entity.ModEntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 
 public class DroneCommands {
+
+    private static DroneEntity lastSpawnedDrone;
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
@@ -25,8 +29,16 @@ public class DroneCommands {
                                     return 0;
                                 }
 
-                                drone.setPos(source.getPosition());
+                                BlockPos spawnPos = BlockPos.containing(source.getPosition());
+
+                                drone.setPos(
+                                        spawnPos.getX() + 0.5,
+                                        spawnPos.getY(),
+                                        spawnPos.getZ() + 0.5
+                                );
                                 source.getLevel().addFreshEntity(drone);
+
+                                lastSpawnedDrone = drone;
 
                                 source.sendSuccess(
                                         () -> Component.literal("Drone spawned!"),
@@ -35,8 +47,38 @@ public class DroneCommands {
 
                                 return 1;
                             })
+                            .then(Commands.literal("move")
+                                    .then(Commands.literal("up")
+                                            .executes(context -> moveDrone(context, Direction.UP)))
+                                    .then(Commands.literal("down")
+                                            .executes(context -> moveDrone(context, Direction.DOWN)))
+                                    .then(Commands.literal("north")
+                                            .executes(context -> moveDrone(context, Direction.NORTH)))
+                                    .then(Commands.literal("south")
+                                            .executes(context -> moveDrone(context, Direction.SOUTH)))
+                                    .then(Commands.literal("east")
+                                            .executes(context -> moveDrone(context, Direction.EAST)))
+                                    .then(Commands.literal("west")
+                                            .executes(context -> moveDrone(context, Direction.WEST)))
+                            )
             );
         });
+    }
+
+    private static int moveDrone(
+            com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> context,
+            Direction direction
+    ) {
+        if (lastSpawnedDrone == null) {
+            context.getSource().sendFailure(
+                    Component.literal("No drone spawned!")
+            );
+            return 0;
+        }
+
+        lastSpawnedDrone.moveOneBlock(direction);
+
+        return 1;
     }
 
 }
