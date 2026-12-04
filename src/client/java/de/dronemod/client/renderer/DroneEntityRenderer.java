@@ -23,4 +23,17 @@ public class DroneEntityRenderer extends GeoEntityRenderer<DroneEntity, DroneRen
     ) {
         return new DroneRenderState();
     }
+
+    @Override
+    public void addRenderData(
+            DroneEntity animatable,
+            Void relatedObject,
+            DroneRenderState renderState,
+            float partialTick
+    ) {
+        renderState.addGeckolibData(
+                DroneModel.GREEN_LIGHT_ON,
+                animatable.tickCount % 20 < 10
+        );
+    }
 }

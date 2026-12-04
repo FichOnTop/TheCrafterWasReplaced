@@ -5,8 +5,12 @@ import com.geckolib.renderer.base.GeoRenderState;
 import de.dronemod.TheCrafterWasReplaced;
 import de.dronemod.entity.DroneEntity;
 import net.minecraft.resources.Identifier;
+import com.geckolib.constant.dataticket.DataTicket;
 
 public class DroneModel extends GeoModel<DroneEntity> {
+
+    public static final DataTicket<Boolean> GREEN_LIGHT_ON =
+            DataTicket.create("green_light_on", Boolean.class);
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
@@ -15,8 +19,14 @@ public class DroneModel extends GeoModel<DroneEntity> {
 
     @Override
     public Identifier getTextureResource(GeoRenderState renderState) {
+        boolean lightOn = renderState.getOrDefaultGeckolibData(
+                GREEN_LIGHT_ON, false
+        );
+
         return TheCrafterWasReplaced.id(
-                "textures/entity/drone.png"
+                lightOn
+                        ? "textures/entity/drone_on.png"
+                        : "textures/entity/drone.png"
         );
     }
 
