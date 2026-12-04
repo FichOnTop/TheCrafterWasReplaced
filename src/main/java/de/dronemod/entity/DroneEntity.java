@@ -1,5 +1,6 @@
 package de.dronemod.entity;
 
+import com.geckolib.animation.object.PlayState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
@@ -58,6 +59,10 @@ public class DroneEntity extends Mob implements GeoEntity {
                 getY() + movement.y,
                 getZ() + movement.z
         );
+
+        if (direction.getAxis() != Direction.Axis.Y) {
+            triggerAnim("flight", "flight_forward");
+        }
     }
 
     @Override
@@ -72,14 +77,22 @@ public class DroneEntity extends Mob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        //permanent rotating animation
         controllers.add(
-                new AnimationController<>("propeller", state -> {
-                    System.out.println("Drone animation controller active");
+                new AnimationController<>("propeller", state ->
+                        state.setAndContinue(
+                                RawAnimation.begin().thenLoop("propeller_spin")
+                        )
+                )
+        );
 
-                    return state.setAndContinue(
-                            RawAnimation.begin().thenLoop("propeller_spin")
-                    );
-                })
+        //flight animation
+        controllers.add(
+                new AnimationController<>("flight", state -> PlayState.STOP)
+                        .triggerableAnim(
+                                "flight_forward",
+                                RawAnimation.begin().thenPlay("flight_forward")
+                        )
         );
     }
 

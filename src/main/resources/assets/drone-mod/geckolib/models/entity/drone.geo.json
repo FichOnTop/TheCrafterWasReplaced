@@ -12,7 +12,12 @@
 			},
 			"bones": [
 				{
+					"name": "Flight",
+					"pivot": [-1, 0, 0]
+				},
+				{
 					"name": "Drone",
+					"parent": "Flight",
 					"pivot": [-1, 0, 0],
 					"rotation": [0, -90, 0]
 				},
