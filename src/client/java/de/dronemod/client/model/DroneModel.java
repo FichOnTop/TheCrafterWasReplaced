@@ -1,34 +1,27 @@
-
 package de.dronemod.client.model;
 
-import de.dronemod.client.state.DroneRenderState;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.PartPose;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
+import de.dronemod.TheCrafterWasReplaced;
+import de.dronemod.entity.DroneEntity;
+import net.minecraft.resources.Identifier;
 
-public class DroneModel extends EntityModel<DroneRenderState> {
+public class DroneModel extends GeoModel<DroneEntity> {
 
-    private final ModelPart body;
-
-    public DroneModel(ModelPart root) {
-        super(root);
-        this.body = root.getChild("body");
+    @Override
+    public Identifier getModelResource(GeoRenderState renderState) {
+        return TheCrafterWasReplaced.id("entity/drone");
     }
 
-    public static LayerDefinition getTexturedModelData() {
-        MeshDefinition mesh = new MeshDefinition();
-
-        mesh.getRoot().addOrReplaceChild(
-                "body",
-                CubeListBuilder.create()
-                        .texOffs(0, 0)
-                        .addBox(-4, -4, -4, 8, 8, 8),
-                PartPose.offset(0, 16, 0)
+    @Override
+    public Identifier getTextureResource(GeoRenderState renderState) {
+        return TheCrafterWasReplaced.id(
+                "textures/entity/drone.png"
         );
+    }
 
-        return LayerDefinition.create(mesh, 32, 16);
+    @Override
+    public Identifier getAnimationResource(DroneEntity animatable) {
+        return TheCrafterWasReplaced.id("entity/drone");
     }
 }

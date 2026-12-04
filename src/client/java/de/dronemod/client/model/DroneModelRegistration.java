@@ -7,7 +7,7 @@ public class DroneModelRegistration {
     public static void register() {
         ModelLayerRegistry.registerModelLayer(
                 DroneModelLayers.DRONE,
-                DroneModel::getTexturedModelData
+                DroneModelOld::getTexturedModelData
         );
     }
 }

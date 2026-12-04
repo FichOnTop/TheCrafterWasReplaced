@@ -1,0 +1,119 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.drone",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [0, 0.25, 0]
+			},
+			"bones": [
+				{
+					"name": "Drone",
+					"pivot": [-1, 0, 0],
+					"rotation": [0, -90, 0]
+				},
+				{
+					"name": "Body",
+					"parent": "Drone",
+					"pivot": [0, 1, 0],
+					"cubes": [
+						{"origin": [-4, 0, -3], "size": [8, 3, 6], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "FrontLeftArm",
+					"parent": "Body",
+					"pivot": [-1, 0, 0],
+					"cubes": [
+						{"origin": [-8, 1, -3], "size": [7, 1, 1], "pivot": [-1.5, 1.5, -2.5], "rotation": [0, -45, 0], "uv": [0, 11]}
+					]
+				},
+				{
+					"name": "FrontRightArm",
+					"parent": "Body",
+					"pivot": [-1, 0, 0],
+					"cubes": [
+						{"origin": [-8, 1, 2], "size": [7, 1, 1], "pivot": [-1.5, 1.5, 2.5], "rotation": [0, 45, 0], "uv": [0, 9]}
+					]
+				},
+				{
+					"name": "BackLeftArm",
+					"parent": "Body",
+					"pivot": [-1, 0, 0],
+					"cubes": [
+						{"origin": [-5, 1, -3], "size": [7, 1, 1], "pivot": [1.5, 1.5, -2.5], "rotation": [0, -135, 0], "uv": [0, 15]}
+					]
+				},
+				{
+					"name": "BackRightArm",
+					"parent": "Body",
+					"pivot": [-1, 0, 0],
+					"cubes": [
+						{"origin": [-5, 1, 2], "size": [7, 1, 1], "pivot": [1.5, 1.5, 2.5], "rotation": [0, 135, 0], "uv": [0, 13]}
+					]
+				},
+				{
+					"name": "Lights",
+					"parent": "Drone",
+					"pivot": [-1, 0, 0]
+				},
+				{
+					"name": "GreenLight",
+					"parent": "Lights",
+					"pivot": [-2, 3, 0],
+					"cubes": [
+						{"origin": [-3, 3, -1], "size": [2, 1, 2], "uv": [16, 12]}
+					]
+				},
+				{
+					"name": "RedLight",
+					"parent": "Lights",
+					"pivot": [2, 3, 0],
+					"cubes": [
+						{"origin": [1, 3, -1], "size": [2, 1, 2], "uv": [16, 9]}
+					]
+				},
+				{
+					"name": "BackRightPropeller",
+					"parent": "Drone",
+					"pivot": [5.75, 2.5, 6.75],
+					"cubes": [
+						{"origin": [5.75, 2, 5.25], "size": [0, 1, 3], "pivot": [5.75, 2.5, 6.75], "rotation": [0, -45, 0], "uv": [16, 15]},
+						{"origin": [5.75, 2, 5.25], "size": [0, 1, 3], "pivot": [5.75, 2.5, 6.75], "rotation": [0, 45, 0], "uv": [0, 17]}
+					]
+				},
+				{
+					"name": "BackLeftPropeller",
+					"parent": "Drone",
+					"pivot": [5.75, 2.5, -6.75],
+					"cubes": [
+						{"origin": [5.75, 2, -8.25], "size": [0, 1, 3], "pivot": [5.75, 2.5, -6.75], "rotation": [0, -45, 0], "uv": [6, 21]},
+						{"origin": [5.75, 2, -8.25], "size": [0, 1, 3], "pivot": [5.75, 2.5, -6.75], "rotation": [0, 45, 0], "uv": [22, 15]}
+					]
+				},
+				{
+					"name": "FrontRightPropeller",
+					"parent": "Drone",
+					"pivot": [-5.75, 2.5, 6.75],
+					"cubes": [
+						{"origin": [-5.75, 2, 5.25], "size": [0, 1, 3], "pivot": [-5.75, 2.5, 6.75], "rotation": [0, -45, 0], "uv": [6, 17]},
+						{"origin": [-5.75, 2, 5.25], "size": [0, 1, 3], "pivot": [-5.75, 2.5, 6.75], "rotation": [0, 45, 0], "uv": [12, 19]}
+					]
+				},
+				{
+					"name": "FrontLeftPropeller",
+					"parent": "Drone",
+					"pivot": [-5.75, 2.5, -6.75],
+					"cubes": [
+						{"origin": [-5.75, 2, -8.25], "size": [0, 1, 3], "pivot": [-5.75, 2.5, -6.75], "rotation": [0, -45, 0], "uv": [18, 19]},
+						{"origin": [-5.75, 2, -8.25], "size": [0, 1, 3], "pivot": [-5.75, 2.5, -6.75], "rotation": [0, 45, 0], "uv": [0, 21]}
+					]
+				}
+			]
+		}
+	]
+}
