@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 
 public class DroneEntity extends Mob {
 
@@ -22,6 +23,14 @@ public class DroneEntity extends Mob {
                 direction.getStepY(),
                 direction.getStepZ()
         );
+
+        BlockPos targetPos = BlockPos.containing(
+                getX(), getY(), getZ()
+        ).relative(direction);
+
+        if (!level().getBlockState(targetPos).isAir()) {
+            return;
+        }
 
         AABB targetBox = getBoundingBox().move(movement);
 
@@ -44,6 +53,11 @@ public class DroneEntity extends Mob {
 
     @Override
     public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
         return false;
     }
 }
