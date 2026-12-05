@@ -30,6 +30,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import java.util.List;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.phys.BlockHitResult;
+
 
 
 public class DroneEntity extends Mob implements GeoEntity {
@@ -188,6 +196,102 @@ public class DroneEntity extends Mob implements GeoEntity {
         super.dropAllDeathLoot(level, source);
 
         Containers.dropContents(level, this, inventory);
+    }
+
+    public boolean mineBlock(ServerLevel level) {
+        BlockPos blockPos = this.blockPosition().below();
+
+        BlockState state = level.getBlockState(blockPos);
+
+        // Only allow blocks with hardness <= stone
+        float hardness = state.getDestroySpeed(level, blockPos);
+
+        if (state.isAir() || hardness < 0 || hardness > 1.5f) {
+            return false;
+        }
+
+        // Get block drops
+        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+
+        List<ItemStack> drops = Block.getDrops(
+                state,
+                level,
+                blockPos,
+                blockEntity
+        );
+
+        // Simulate adding all drops
+        SimpleContainer simulatedInventory =
+                new SimpleContainer(inventory.getContainerSize());
+
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            simulatedInventory.setItem(i, inventory.getItem(i).copy());
+        }
+
+        for (ItemStack drop : drops) {
+            ItemStack remaining = simulatedInventory.addItem(drop.copy());
+
+            if (!remaining.isEmpty()) {
+                return false;
+            }
+        }
+
+        // Destroy block without dropping items into the world
+        if (!level.destroyBlock(blockPos, false, this, 512)) {
+            return false;
+        }
+
+        // Add drops to drone inventory
+        for (ItemStack drop : drops) {
+            inventory.addItem(drop.copy());
+        }
+
+        return true;
+    }
+
+    public boolean placeBlock(ServerLevel level) {
+        BlockPos blockPos = this.blockPosition().below();
+
+        // Target must be replaceable
+        if (!level.getBlockState(blockPos).canBeReplaced()) {
+            return false;
+        }
+
+        // Find first block in drone inventory
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+
+            if (!(stack.getItem() instanceof BlockItem blockItem)) {
+                continue;
+            }
+
+            // Create a copy so the real inventory is not changed yet
+            ItemStack placementStack = stack.copy();
+
+            BlockHitResult hitResult = new BlockHitResult(
+                    Vec3.atCenterOf(blockPos),
+                    Direction.UP,
+                    blockPos,
+                    false
+            );
+
+            BlockPlaceContext context = new BlockPlaceContext(
+                    level,
+                    null,
+                    InteractionHand.MAIN_HAND,
+                    placementStack,
+                    hitResult
+            );
+
+            InteractionResult result = blockItem.place(context);
+
+            if (result.consumesAction()) {
+                stack.shrink(1);
+                return true;
+            }
+        }
+
+        return false;
     }
 
 }

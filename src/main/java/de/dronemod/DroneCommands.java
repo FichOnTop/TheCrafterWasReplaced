@@ -61,6 +61,60 @@ public class DroneCommands {
                                     .then(Commands.literal("west")
                                             .executes(context -> moveDrone(context, Direction.WEST)))
                             )
+                            .then(Commands.literal("mine")
+                                    .executes(context -> {
+                                        if (lastSpawnedDrone == null) {
+                                            context.getSource().sendFailure(
+                                                    Component.literal("No drone spawned!")
+                                            );
+                                            return 0;
+                                        }
+
+                                        boolean success = lastSpawnedDrone.mineBlock(
+                                                context.getSource().getLevel()
+                                        );
+
+                                        if (success) {
+                                            context.getSource().sendSuccess(
+                                                    () -> Component.literal("Block mined!"),
+                                                    false
+                                            );
+                                            return 1;
+                                        }
+
+                                        context.getSource().sendFailure(
+                                                Component.literal("Cannot mine block!")
+                                        );
+                                        return 0;
+                                    })
+                            )
+                            .then(Commands.literal("place")
+                                    .executes(context -> {
+                                        if (lastSpawnedDrone == null) {
+                                            context.getSource().sendFailure(
+                                                    Component.literal("No drone spawned!")
+                                            );
+                                            return 0;
+                                        }
+
+                                        boolean success = lastSpawnedDrone.placeBlock(
+                                                context.getSource().getLevel()
+                                        );
+
+                                        if (success) {
+                                            context.getSource().sendSuccess(
+                                                    () -> Component.literal("Block placed!"),
+                                                    false
+                                            );
+                                            return 1;
+                                        }
+
+                                        context.getSource().sendFailure(
+                                                Component.literal("Cannot place block!")
+                                        );
+                                        return 0;
+                                    })
+                            )
             );
         });
     }
