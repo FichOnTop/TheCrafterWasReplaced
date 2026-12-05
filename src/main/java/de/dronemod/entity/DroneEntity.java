@@ -15,22 +15,22 @@ import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
-import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.Container;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.Containers;
+
 
 public class DroneEntity extends Mob implements GeoEntity {
 
@@ -127,18 +127,27 @@ public class DroneEntity extends Mob implements GeoEntity {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
 
-        inventory.storeAsItemList(
-                output.list("Inventory", ItemStack.CODEC)
-        );
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            output.store(
+                    "Slot" + i,
+                    ItemStack.CODEC,
+                    inventory.getItem(i)
+            );
+        }
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
 
-        inventory.fromItemList(
-                input.listOrEmpty("Inventory", ItemStack.CODEC)
-        );
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = input.read(
+                    "Slot" + i,
+                    ItemStack.CODEC
+            ).orElse(ItemStack.EMPTY);
+
+            inventory.setItem(i, stack);
+        }
     }
 
     @Override
@@ -172,6 +181,13 @@ public class DroneEntity extends Mob implements GeoEntity {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+        super.dropAllDeathLoot(level, source);
+
+        Containers.dropContents(level, this, inventory);
     }
 
 }
