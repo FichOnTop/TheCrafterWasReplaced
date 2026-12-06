@@ -2,6 +2,7 @@ package de.dronemod.entity;
 
 import com.geckolib.animation.object.PlayState;
 import de.dronemod.inventory.DroneMenu;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,10 +39,34 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
 import de.dronemod.item.ModItems;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 
 
 public class DroneEntity extends Mob implements GeoEntity {
+
+    private static final EntityDataAccessor<Integer> DATA_HURT =
+            SynchedEntityData.defineId(
+                    DroneEntity.class,
+                    EntityDataSerializers.INT
+            );
+
+    private static final EntityDataAccessor<Integer> DATA_HURT_DIR =
+            SynchedEntityData.defineId(
+                    DroneEntity.class,
+                    EntityDataSerializers.INT
+            );
+
+    private static final EntityDataAccessor<Float> DATA_DAMAGE =
+            SynchedEntityData.defineId(
+                    DroneEntity.class,
+                    EntityDataSerializers.FLOAT
+            );
 
     private final AnimatableInstanceCache geoCache =
             GeckoLibUtil.createInstanceCache(this);
@@ -295,6 +320,86 @@ public class DroneEntity extends Mob implements GeoEntity {
         }
 
         return false;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+
+        builder.define(DATA_DAMAGE, 0.0F);
+        builder.define(DATA_HURT, 0);
+        builder.define(DATA_HURT_DIR, 1);
+    }
+
+    public float getDamage() {
+        return this.entityData.get(DATA_DAMAGE);
+    }
+
+    public void setDamage(float damage) {
+        this.entityData.set(DATA_DAMAGE, damage);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        if (!level().isClientSide() && getDamage() > 0.0F) {
+            setDamage(Math.max(0.0F, getDamage() - 1.0F));
+        }
+    }
+
+    public int getHurtTime() {
+        return this.entityData.get(DATA_HURT);
+    }
+
+    public void setHurtTime(int hurtTime) {
+        this.entityData.set(DATA_HURT, hurtTime);
+    }
+
+    public int getDroneHurtDir() {
+        return this.entityData.get(DATA_HURT_DIR);
+    }
+
+    public void setDroneHurtDir(int hurtDir) {
+        this.entityData.set(DATA_HURT_DIR, hurtDir);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (this.isRemoved()) {
+            return true;
+        }
+
+        if (this.isInvulnerableToBase(source)) {
+            return false;
+        }
+
+        setDroneHurtDir(-getDroneHurtDir());
+        setHurtTime(10);
+
+        this.markHurt();
+
+        setDamage(getDamage() + damage * 10.0F);
+
+        this.gameEvent(
+                net.minecraft.world.level.gameevent.GameEvent.ENTITY_DAMAGE,
+                source.getEntity()
+        );
+
+        Entity attacker = source.getEntity();
+
+        boolean creativePlayer =
+                attacker instanceof Player player
+                        && player.getAbilities().instabuild;
+
+        if (creativePlayer) {
+            this.discard();
+        } else if (getDamage() > 40.0F) {
+            dropAllDeathLoot(level, source);
+            this.discard();
+        }
+
+        return true;
     }
 
 }
