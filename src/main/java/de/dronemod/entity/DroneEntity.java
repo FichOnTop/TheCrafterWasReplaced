@@ -37,6 +37,7 @@ import java.util.List;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
+import de.dronemod.item.ModItems;
 
 
 
@@ -196,6 +197,8 @@ public class DroneEntity extends Mob implements GeoEntity {
         super.dropAllDeathLoot(level, source);
 
         Containers.dropContents(level, this, inventory);
+
+        spawnAtLocation(level, ModItems.DRONE);
     }
 
     public boolean mineBlock(ServerLevel level) {

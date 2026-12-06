@@ -41,6 +41,14 @@ public class DroneItem extends Item {
                 spawnPos.getZ() + 0.5
         );
 
+        if (context.getPlayer() != null) {
+            float playerYaw = context.getPlayer().getYRot();
+
+            drone.setYRot(playerYaw);
+            drone.setYBodyRot(playerYaw);
+            drone.setYHeadRot(playerYaw);
+        }
+
         if (!context.getLevel().addFreshEntity(drone)) {
             return InteractionResult.FAIL;
         }
