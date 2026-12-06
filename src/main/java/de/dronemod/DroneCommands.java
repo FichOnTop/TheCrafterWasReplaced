@@ -135,4 +135,8 @@ public class DroneCommands {
         return 1;
     }
 
+    public static void setLastSpawnedDrone(DroneEntity drone) {
+        lastSpawnedDrone = drone;
+    }
+
 }

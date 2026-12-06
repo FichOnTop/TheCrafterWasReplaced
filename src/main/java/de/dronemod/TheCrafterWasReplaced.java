@@ -2,6 +2,8 @@ package de.dronemod;
 
 import de.dronemod.entity.ModEntityTypes;
 
+import de.dronemod.item.ModItems;
+
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -24,6 +26,7 @@ public class TheCrafterWasReplaced implements ModInitializer {
 		// Proceed with mild caution.
 
 		ModEntityTypes.initialize();
+		ModItems.initialize();
 		DroneCommands.register();
 
 		LOGGER.info("Hello Fabric world!");
