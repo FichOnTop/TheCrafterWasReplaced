@@ -6,6 +6,7 @@ public class Lexer {
     private String source;
     private int position;
     private char currentChar;
+    private boolean atLineStart = true;
 
     private Stack<Integer> indentStack = new Stack<>();
     private List<Token> tokens = new ArrayList<>();
@@ -36,6 +37,106 @@ public class Lexer {
             currentChar = this.source.charAt(position);
         }
         indentStack.push(0);
+    }
+
+    public List<Token> tokenize() {
+        while (currentChar != '\0') {
+
+            if (atLineStart) {
+                handleIndentation();
+
+                if (currentChar == '\0') {
+                    break;
+                }
+
+                atLineStart = false;
+            }
+
+            if (Character.isDigit(currentChar)) {
+                tokens.add(readNumber());
+                continue;
+            }
+
+            if (Character.isLetter(currentChar) || currentChar == '_') {
+                tokens.add(readIdentifier());
+                continue;
+            }
+
+            if (currentChar == '"' || currentChar == '\'') {
+                tokens.add(readString());
+                continue;
+            }
+
+            switch (currentChar) {
+                case '+':
+                    tokens.add(readPlus());
+                    break;
+
+                case '-':
+                    tokens.add(readMinus());
+                    break;
+                case '*':
+                    tokens.add(readMultiply());
+                    break;
+                case '/':
+                    tokens.add(readDivide());
+                    break;
+                case '%':
+                    tokens.add(readModulo());
+                    break;
+                case '=':
+                    tokens.add(readEquals());
+                    break;
+                case '!':
+                    tokens.add(readNotEquals());
+                    break;
+                case '>':
+                    tokens.add(readGreater());
+                    break;
+                case '<':
+                    tokens.add(readLess());
+                    break;
+                case '(':
+                    tokens.add(readLeftParen());
+                    break;
+                case ')':
+                    tokens.add(readRightParen());
+                    break;
+                case ':':
+                    tokens.add(readColon());
+                    break;
+                case ',':
+                    tokens.add(readComma());
+                    break;
+                case '.':
+                    tokens.add(readDot());
+                    break;
+                case ' ':
+                case '\t':
+                    advance();
+                    break;
+
+                case '\n':
+                    tokens.add(readNewline());
+                    break;
+
+                case '#':
+                    skipComment();
+                    break;
+
+                default:
+                    throw new RuntimeException("Unexpected character: " + currentChar);
+            }
+
+        }
+
+        while (indentStack.peek() > 0) {
+            indentStack.pop();
+            tokens.add(new Token(TokenType.DEDENT, ""));
+        }
+
+        tokens.add(new Token(TokenType.EOF, ""));
+        return tokens;
     }
 
     private void advance() {
@@ -264,6 +365,7 @@ public class Lexer {
     }
 
     private Token readNewline() {
+        atLineStart = true;
         return singleCharToken(TokenType.NEWLINE);
     }
 
