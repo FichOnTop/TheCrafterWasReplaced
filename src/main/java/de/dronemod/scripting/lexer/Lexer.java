@@ -47,7 +47,7 @@ public class Lexer {
     }
 
     private void skipWhitespace() {
-        while (Character.isWhitespace(currentChar)) {
+        while (currentChar == ' ' || currentChar == '\t') {
             advance();
         }
     }
@@ -119,5 +119,149 @@ public class Lexer {
         advance();
 
         return new Token(TokenType.STRING, builder.toString());
+    }
+
+    private char peek() {
+        if (position + 1 < source.length()) {
+            return source.charAt(position + 1);
+        }
+
+        return '\0';
+    }
+
+    private Token singleCharToken(TokenType type) {
+        char value = currentChar;
+        advance();
+        return new Token(type, String.valueOf(value));
+    }
+
+    private Token readEquals() {
+        if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.EQUALS, "==");
+        }
+        else {
+            return singleCharToken(TokenType.ASSIGN);
+        }
+    }
+
+    private Token readNotEquals() {
+        if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.NOT_EQUALS, "!=");
+        }
+        else {
+            throw new RuntimeException("Unexpected character '!'");
+        }
+    }
+
+    private Token readGreater() {
+        if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.GREATER_EQUAL, ">=");
+        }
+        else {
+            return singleCharToken(TokenType.GREATER);
+        }
+    }
+
+    private Token readLess() {
+        if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.LESS_EQUAL, "<=");
+        }
+        else {
+            return singleCharToken(TokenType.LESS);
+        }
+    }
+
+    private Token readMultiply() {
+        if (peek() == '*') {
+            advance();
+            advance();
+            return new Token(TokenType.POWER, "**");
+        }
+        else if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.MULTIPLY_ASSIGN, "*=");
+        }
+        else {
+            return singleCharToken(TokenType.MULTIPLY);
+        }
+    }
+
+    private Token readDivide() {
+        if (peek() == '/') {
+            throw new RuntimeException("Floor division '//' is not supported");
+        }
+        else if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.DIVIDE_ASSIGN, "/=");
+        }
+        else {
+            return singleCharToken(TokenType.DIVIDE);
+        }
+    }
+
+    private Token readPlus() {
+        if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.PLUS_ASSIGN, "+=");
+        }
+        else {
+            return singleCharToken(TokenType.PLUS);
+        }
+    }
+
+    private Token readMinus() {
+        if (peek() == '=') {
+            advance();
+            advance();
+            return new Token(TokenType.MINUS_ASSIGN, "-=");
+        }
+        else {
+            return singleCharToken(TokenType.MINUS);
+        }
+    }
+
+    private Token readModulo() {
+        return singleCharToken(TokenType.MODULO);
+    }
+
+    private Token readLeftParen() {
+        return singleCharToken(TokenType.LEFT_PAREN);
+    }
+
+    private Token readRightParen() {
+        return singleCharToken(TokenType.RIGHT_PAREN);
+    }
+
+    private Token readColon() {
+        return singleCharToken(TokenType.COLON);
+    }
+
+    private Token readComma() {
+        return singleCharToken(TokenType.COMMA);
+    }
+
+    private Token readDot() {
+        return singleCharToken(TokenType.DOT);
+    }
+
+    private void skipComment() {
+        while (currentChar != '\0' && currentChar != '\n') {
+            advance();
+        }
+    }
+
+    private Token readNewline() {
+        return singleCharToken(TokenType.NEWLINE);
     }
 }
