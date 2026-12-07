@@ -1,13 +1,14 @@
 package de.dronemod.scripting.lexer;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Lexer {
     private String source;
     private int position;
     private char currentChar;
 
+    private Stack<Integer> indentStack = new Stack<>();
+    private List<Token> tokens = new ArrayList<>();
     private static final Map<String, TokenType> KEYWORDS = new HashMap<>();
 
     static {
@@ -26,14 +27,15 @@ public class Lexer {
     }
 
     public Lexer(String source) {
-        this.source = source;
+        this.source = Objects.requireNonNull(source.replace("\r\n", "\n"));
         position = 0;
-        if (source.isEmpty()) {
+        if (this.source.isEmpty()) {
             currentChar = '\0';
         }
         else {
-            currentChar = source.charAt(position);
+            currentChar = this.source.charAt(position);
         }
+        indentStack.push(0);
     }
 
     private void advance() {
@@ -263,5 +265,43 @@ public class Lexer {
 
     private Token readNewline() {
         return singleCharToken(TokenType.NEWLINE);
+    }
+
+    private void handleIndentation() {
+        int currentIndentation = indentStack.peek();
+        int indentation = 0;
+
+        while (currentChar == ' ') {
+            indentation++;
+            advance();
+        }
+
+        if (currentChar == '\t') {
+            throw new RuntimeException("Tabs are not allowed for indentation");
+        }
+
+        if (currentChar == '\n' || currentChar == '\0' || currentChar == '#') {
+            return;
+        }
+
+        if (indentation % 4 != 0) {
+            throw new RuntimeException("Invalid indentation");
+        }
+
+        if (indentation > currentIndentation) {
+            indentStack.push(indentation);
+            tokens.add(new Token(TokenType.INDENT, ""));
+        }
+        else if (indentation < currentIndentation) {
+            while (indentation < indentStack.peek()) {
+                indentStack.pop();
+                tokens.add(new Token(TokenType.DEDENT, ""));
+            }
+        }
+
+        if (indentation != indentStack.peek()) {
+            throw new RuntimeException("Invalid indentation");
+        }
+
     }
 }
