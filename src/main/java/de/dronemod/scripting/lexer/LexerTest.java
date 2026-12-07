@@ -6,19 +6,31 @@ import java.util.List;
 public class LexerTest {
 
     public static void main(String[] args) {
-
         String source = """
-                message = "Hello World'
-                """;
+                name = "Drone"
+                message = "Hello
+                World"
+            """;
 
-        Lexer lexer = new Lexer(source);
-        List<Token> tokens = lexer.tokenize();
+        try {
+            Lexer lexer = new Lexer(source);
+            List<Token> tokens = lexer.tokenize();
 
-        for (Token token : tokens) {
-            String value = token.getValue()
-                    .replace("\n", "\\n");
-
-            System.out.println(token.getType() + " -> " + value);
+            for (Token token : tokens) {
+                System.out.println(
+                        "Line " + token.getLine() +
+                                ", Column " + token.getColumn() +
+                                ": " + token.getType() +
+                                " -> " + token.getValue()
+                );
+            }
+        }
+        catch (LexerException e) {
+            System.out.println(
+                    "Lexer Error at line " + e.getLine() +
+                            ", column " + e.getColumn() +
+                            ": " + e.getMessage()
+            );
         }
     }
 }

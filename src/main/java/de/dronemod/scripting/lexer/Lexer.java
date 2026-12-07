@@ -1,15 +1,23 @@
 package de.dronemod.scripting.lexer;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Stack;
 
 public class Lexer {
-    private String source;
+    private final String source;
     private int position;
     private char currentChar;
     private boolean atLineStart = true;
+    private int line = 1;
+    private int column = 1;
+    private int tokenStartColumn;
 
-    private Stack<Integer> indentStack = new Stack<>();
-    private List<Token> tokens = new ArrayList<>();
+    private final Stack<Integer> indentStack = new Stack<>();
+    private final List<Token> tokens = new ArrayList<>();
     private static final Map<String, TokenType> KEYWORDS = new HashMap<>();
 
     static {
@@ -28,7 +36,7 @@ public class Lexer {
     }
 
     public Lexer(String source) {
-        this.source = Objects.requireNonNull(source.replace("\r\n", "\n"));
+        this.source = Objects.requireNonNull(source).replace("\r\n", "\n");
         position = 0;
         if (this.source.isEmpty()) {
             currentChar = '\0';
@@ -125,22 +133,26 @@ public class Lexer {
                     break;
 
                 default:
-                    throw new RuntimeException("Unexpected character: " + currentChar);
+                    throw new LexerException("Unexpected character: " + currentChar, line, column);
             }
 
         }
 
         while (indentStack.peek() > 0) {
             indentStack.pop();
-            tokens.add(new Token(TokenType.DEDENT, ""));
+            tokenStartColumn = 1;
+            tokens.add(createToken(TokenType.DEDENT, ""));
         }
 
-        tokens.add(new Token(TokenType.EOF, ""));
+        tokenStartColumn = column;
+        tokens.add(createToken(TokenType.EOF, ""));
         return tokens;
     }
 
     private void advance() {
         position += 1;
+        column++;
+
         if (position < source.length()) {
             currentChar = source.charAt(position);
         }
@@ -149,13 +161,8 @@ public class Lexer {
         }
     }
 
-    private void skipWhitespace() {
-        while (currentChar == ' ' || currentChar == '\t') {
-            advance();
-        }
-    }
-
     private Token readIdentifier() {
+        tokenStartColumn = column;
         StringBuilder builder = new StringBuilder();
 
         while (Character.isLetter(currentChar) || currentChar == '_' || Character.isDigit(currentChar)) {
@@ -170,10 +177,11 @@ public class Lexer {
             type = TokenType.IDENTIFIER;
         }
 
-        return new Token(type, tokenString);
+        return createToken(type, tokenString);
     }
 
     private Token readNumber() {
+        tokenStartColumn = column;
         TokenType type = TokenType.INTEGER;
         StringBuilder builder = new StringBuilder();
 
@@ -188,7 +196,7 @@ public class Lexer {
             advance();
 
             if (!Character.isDigit(currentChar)) {
-                throw new RuntimeException("Invalid number");
+                throw new LexerException("Invalid number", line, column);
             }
 
             while (Character.isDigit(currentChar)) {
@@ -197,31 +205,36 @@ public class Lexer {
             }
 
             if (currentChar == '.') {
-                throw new RuntimeException("Invalid number");
+                throw new LexerException("Invalid number", line, column);
             }
         }
 
-        return new Token(type, builder.toString());
+        return createToken(type, builder.toString());
     }
 
     private Token readString() {
+        tokenStartColumn = column;
         StringBuilder builder = new StringBuilder();
         char quote = currentChar;
 
         advance();
 
         while (currentChar != quote && currentChar != '\0') {
+            if (currentChar == '\n') {
+                throw new LexerException("String cannot contain newline", line, column);
+            }
+
             builder.append(currentChar);
             advance();
         }
 
         if (currentChar != quote) {
-            throw new RuntimeException("Unterminated string");
+            throw new LexerException("Unterminated string", line, column);
         }
 
         advance();
 
-        return new Token(TokenType.STRING, builder.toString());
+        return createToken(TokenType.STRING, builder.toString());
     }
 
     private char peek() {
@@ -233,16 +246,18 @@ public class Lexer {
     }
 
     private Token singleCharToken(TokenType type) {
+        tokenStartColumn = column;
         char value = currentChar;
         advance();
-        return new Token(type, String.valueOf(value));
+        return createToken(type, String.valueOf(value));
     }
 
     private Token readEquals() {
+        tokenStartColumn = column;
         if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.EQUALS, "==");
+            return createToken(TokenType.EQUALS, "==");
         }
         else {
             return singleCharToken(TokenType.ASSIGN);
@@ -250,21 +265,23 @@ public class Lexer {
     }
 
     private Token readNotEquals() {
+        tokenStartColumn = column;
         if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.NOT_EQUALS, "!=");
+            return createToken(TokenType.NOT_EQUALS, "!=");
         }
         else {
-            throw new RuntimeException("Unexpected character '!'");
+            throw new LexerException("Unexpected character '!'", line, column);
         }
     }
 
     private Token readGreater() {
+        tokenStartColumn = column;
         if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.GREATER_EQUAL, ">=");
+            return createToken(TokenType.GREATER_EQUAL, ">=");
         }
         else {
             return singleCharToken(TokenType.GREATER);
@@ -272,10 +289,11 @@ public class Lexer {
     }
 
     private Token readLess() {
+        tokenStartColumn = column;
         if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.LESS_EQUAL, "<=");
+            return createToken(TokenType.LESS_EQUAL, "<=");
         }
         else {
             return singleCharToken(TokenType.LESS);
@@ -283,15 +301,16 @@ public class Lexer {
     }
 
     private Token readMultiply() {
+        tokenStartColumn = column;
         if (peek() == '*') {
             advance();
             advance();
-            return new Token(TokenType.POWER, "**");
+            return createToken(TokenType.POWER, "**");
         }
         else if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.MULTIPLY_ASSIGN, "*=");
+            return createToken(TokenType.MULTIPLY_ASSIGN, "*=");
         }
         else {
             return singleCharToken(TokenType.MULTIPLY);
@@ -299,13 +318,14 @@ public class Lexer {
     }
 
     private Token readDivide() {
+        tokenStartColumn = column;
         if (peek() == '/') {
-            throw new RuntimeException("Floor division '//' is not supported");
+            throw new LexerException("Floor division '//' is not supported", line, column);
         }
         else if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.DIVIDE_ASSIGN, "/=");
+            return createToken(TokenType.DIVIDE_ASSIGN, "/=");
         }
         else {
             return singleCharToken(TokenType.DIVIDE);
@@ -313,10 +333,11 @@ public class Lexer {
     }
 
     private Token readPlus() {
+        tokenStartColumn = column;
         if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.PLUS_ASSIGN, "+=");
+            return createToken(TokenType.PLUS_ASSIGN, "+=");
         }
         else {
             return singleCharToken(TokenType.PLUS);
@@ -324,10 +345,11 @@ public class Lexer {
     }
 
     private Token readMinus() {
+        tokenStartColumn = column;
         if (peek() == '=') {
             advance();
             advance();
-            return new Token(TokenType.MINUS_ASSIGN, "-=");
+            return createToken(TokenType.MINUS_ASSIGN, "-=");
         }
         else {
             return singleCharToken(TokenType.MINUS);
@@ -365,8 +387,16 @@ public class Lexer {
     }
 
     private Token readNewline() {
+        tokenStartColumn = column;
+        Token token = createToken(TokenType.NEWLINE, "\n");
+
+        advance();
+        line++;
+        column = 1;
+
         atLineStart = true;
-        return singleCharToken(TokenType.NEWLINE);
+
+        return token;
     }
 
     private void handleIndentation() {
@@ -379,7 +409,7 @@ public class Lexer {
         }
 
         if (currentChar == '\t') {
-            throw new RuntimeException("Tabs are not allowed for indentation");
+            throw new LexerException("Tabs are not allowed for indentation", line, column);
         }
 
         if (currentChar == '\n' || currentChar == '\0' || currentChar == '#') {
@@ -387,23 +417,29 @@ public class Lexer {
         }
 
         if (indentation % 4 != 0) {
-            throw new RuntimeException("Invalid indentation");
+            throw new LexerException("Invalid indentation", line, column);
         }
 
         if (indentation > currentIndentation) {
             indentStack.push(indentation);
-            tokens.add(new Token(TokenType.INDENT, ""));
+            tokenStartColumn = 1;
+            tokens.add(createToken(TokenType.INDENT, ""));
         }
         else if (indentation < currentIndentation) {
             while (indentation < indentStack.peek()) {
                 indentStack.pop();
-                tokens.add(new Token(TokenType.DEDENT, ""));
+                tokenStartColumn = 1;
+                tokens.add(createToken(TokenType.DEDENT, ""));
             }
         }
 
         if (indentation != indentStack.peek()) {
-            throw new RuntimeException("Invalid indentation");
+            throw new LexerException("Invalid indentation", line, column);
         }
 
+    }
+
+    private Token createToken(TokenType type, String value) {
+        return new Token(type, value, line, tokenStartColumn);
     }
 }
