@@ -1,9 +1,14 @@
 package de.dronemod.scripting.parser;
 
 import de.dronemod.scripting.lexer.Token;
+import de.dronemod.scripting.lexer.TokenType;
+import de.dronemod.scripting.parser.ast.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+
 
 public class Parser {
 
@@ -12,6 +17,232 @@ public class Parser {
 
     public Parser(List<Token> tokens) {
         this.tokens = List.copyOf(Objects.requireNonNull(tokens));
+    }
+
+    public List<Statement> parse() {
+        List<Statement> statements = new ArrayList<>();
+
+        while (!check(TokenType.EOF)) {
+            skipNewlines();
+
+            if (check(TokenType.EOF)) {
+                break;
+            }
+
+            Statement statement = parseStatement();
+            statements.add(statement);
+
+            if (!check(TokenType.NEWLINE) && !check(TokenType.EOF)) {
+                Token token = peek();
+                throw new ParserException(
+                        "Expected end of statement",
+                        token.getLine(),
+                        token.getColumn()
+                );
+            }
+        }
+
+        return statements;
+    }
+
+    private Statement parseStatement() {
+        if (peek().getType() == TokenType.IDENTIFIER) {
+            if (peekNext().getType() == TokenType.ASSIGN) {
+                return parseAssignment();
+            }
+        }
+
+        Expression expression = parseExpression();
+        return new ExpressionStatement(expression);
+    }
+
+    private Token peek() {
+        return tokens.get(position);
+    }
+
+    private Token advance() {
+        Token currentToken = peek();
+
+        if (currentToken.getType() != TokenType.EOF) {
+            position++;
+        }
+
+        return currentToken;
+    }
+
+    private boolean check(TokenType type) {
+        return peek().getType() == type;
+    }
+
+    private Token consume(TokenType type, String message) {
+        if (type == peek().getType()) {
+            return advance();
+        }
+        else {
+            Token token = peek();
+            throw new ParserException(message, token.getLine(), token.getColumn());
+        }
+    }
+
+    private boolean match(TokenType... types) {
+        for (TokenType tokenType : types) {
+            if (tokenType == peek().getType()) {
+                advance();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void skipNewlines() {
+        while (match(TokenType.NEWLINE)) {
+            //consume all consecutive newlines
+        }
+    }
+
+    private Token peekNext() {
+        if (position + 1 >= tokens.size()) {
+            return tokens.get(position);
+        }
+
+        return tokens.get(position + 1);
+    }
+
+    private AssignmentStatement parseAssignment() {
+        Token variable = consume(TokenType.IDENTIFIER, "Identifier expected");
+        consume(TokenType.ASSIGN, "Assign expected");
+
+        return new AssignmentStatement(variable.getValue(), parseExpression());
+    }
+
+    private Expression parseExpression() {
+        return parseTerm();
+    }
+
+    private Expression parsePrimary() {
+        Token token = peek();
+        switch (token.getType()) {
+            case INTEGER:
+                advance();
+                return new LiteralExpression(Integer.parseInt(token.getValue()));
+            case FLOAT:
+                advance();
+                return new LiteralExpression(Double.parseDouble(token.getValue()));
+            case STRING:
+                advance();
+                return new LiteralExpression(token.getValue());
+            case TRUE:
+                advance();
+                return new LiteralExpression(true);
+            case FALSE:
+                advance();
+                return new LiteralExpression(false);
+            case IDENTIFIER:
+                advance();
+                Expression expression = new VariableExpression(token.getValue());
+
+                if (check(TokenType.DOT)) {
+                    consume(TokenType.DOT, "Expected '.'");
+                    Token member = consume(TokenType.IDENTIFIER, "Expected member name");
+
+                    expression = new MemberExpression(expression, member.getValue());
+                }
+                else if (check(TokenType.LEFT_PAREN)) {
+                    List<Expression> arguments = new ArrayList<>();
+                    consume(TokenType.LEFT_PAREN, "Expected '('");
+                    if (check(TokenType.RIGHT_PAREN)) {
+                        advance();
+                        expression = new CallExpression(expression, arguments);
+                    }
+                    else {
+                        while (!check(TokenType.RIGHT_PAREN)) {
+                            arguments.add(parseExpression());
+                            if (!match(TokenType.COMMA)) {
+                                break;
+                            }
+                        }
+                        consume(TokenType.RIGHT_PAREN, "Expected ')'");
+                        expression = new CallExpression(expression, arguments);
+                    }
+                }
+
+                return expression;
+            case LEFT_PAREN:
+                consume(TokenType.LEFT_PAREN, "Expected '('");
+
+                Expression innerExpression = parseExpression();
+
+                consume(TokenType.RIGHT_PAREN, "Expected ')'");
+                return innerExpression;
+            default:
+                throw new ParserException("not a primary Expression", token.getLine(), token.getColumn());
+        }
+    }
+
+    private Expression parseTerm() {
+        Expression expression = parseFactor();
+        while (check(TokenType.PLUS) || check(TokenType.MINUS)) {
+            Token operator = peek();
+            advance();
+
+            Expression expression2 = parseFactor();
+
+            expression = new BinaryExpression(
+                    expression,
+                    operator.getType(),
+                    expression2
+            );
+        }
+
+        return expression;
+    }
+
+    private Expression parseFactor() {
+        Expression expression = parseUnary();
+
+        while (check(TokenType.MULTIPLY) || check(TokenType.DIVIDE) || check(TokenType.MODULO)) {
+            Token operator = peek();
+            advance();
+
+            Expression expression2 = parsePower();
+
+            expression = new BinaryExpression(
+                    expression,
+                    operator.getType(),
+                    expression2
+            );
+        }
+
+        return expression;
+    }
+
+    private Expression parsePower() {
+        Expression expression = parsePrimary();
+
+        if (match(TokenType.POWER)) {
+            Token operator = tokens.get(position - 1);
+            Expression expression2 = parseUnary();
+
+            return new BinaryExpression(
+                    expression,
+                    operator.getType(),
+                    expression2
+            );
+        }
+
+        return expression;
+    }
+
+    private Expression parseUnary() {
+        if (match(TokenType.MINUS, TokenType.NOT)) {
+            Token operator = tokens.get(position - 1);
+            Expression operand = parseUnary();
+
+            return new UnaryExpression(operand, operator.getType());
+        }
+
+        return parsePower();
     }
 
 }

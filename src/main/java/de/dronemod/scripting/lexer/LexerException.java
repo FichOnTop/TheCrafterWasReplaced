@@ -2,8 +2,8 @@ package de.dronemod.scripting.lexer;
 
 public class LexerException extends RuntimeException {
 
-    private int line;
-    private int column;
+    private final int line;
+    private final int column;
 
     public LexerException(String message, int line, int column) {
         super(message);
