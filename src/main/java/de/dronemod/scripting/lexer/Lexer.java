@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Stack;
 
 public class Lexer {
+
     private final String source;
     private int position;
     private char currentChar;
