@@ -32,7 +32,9 @@ public class Parser {
             Statement statement = parseStatement();
             statements.add(statement);
 
-            if (!check(TokenType.NEWLINE) && !check(TokenType.EOF)) {
+            if (!(statement instanceof IfStatement)
+                    && !check(TokenType.NEWLINE)
+                    && !check(TokenType.EOF)) {
                 Token token = peek();
                 throw new ParserException(
                         "Expected end of statement",
@@ -46,6 +48,10 @@ public class Parser {
     }
 
     private Statement parseStatement() {
+        if (check(TokenType.IF)) {
+            return parseIfStatement();
+        }
+
         if (peek().getType() == TokenType.IDENTIFIER) {
             if (peekNext().getType() == TokenType.ASSIGN) {
                 return parseAssignment();
@@ -330,6 +336,51 @@ public class Parser {
                 operator.getType(),
                 parseExpression()
         );
+    }
+
+    private BlockStatement parseBlock() {
+        consume(TokenType.INDENT, "Indent expected");
+
+        List<Statement> statements = new ArrayList<>();
+
+        while (!check(TokenType.DEDENT)) {
+            if (check(TokenType.EOF)) {
+                throw new ParserException(
+                        "Block not correctly closed",
+                        peek().getLine(),
+                        peek().getColumn()
+                );
+            }
+
+            skipNewlines();
+
+            if (check(TokenType.DEDENT)) {
+                break;
+            }
+
+            statements.add(parseStatement());
+        }
+
+        consume(TokenType.DEDENT, "Dedent expected");
+
+        return new BlockStatement(statements);
+    }
+
+    private IfStatement parseIfStatement() {
+        BlockStatement elseBlock = null;
+        consume(TokenType.IF, "If expected");
+        Expression condition = parseExpression();
+        consume(TokenType.COLON, "Colon expected");
+        consume(TokenType.NEWLINE, "NewLine expected");
+        BlockStatement thenBlock = parseBlock();
+        skipNewlines();
+
+        if (match(TokenType.ELSE)) {
+            consume(TokenType.COLON, "Colon expected");
+            consume(TokenType.NEWLINE, "NewLine expected");
+            elseBlock = parseBlock();
+        }
+        return new IfStatement(condition, thenBlock, elseBlock);
     }
 
 }

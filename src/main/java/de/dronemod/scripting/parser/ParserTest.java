@@ -12,12 +12,16 @@ public class ParserTest {
     public static void main(String[] args) {
         String source = """
                 distance = 10
-                distance += 5
-                distance -= 2
-                distance *= 3
-                distance /= 2
                 
-                move(Direction.north)
+                if distance > 5:
+                    if distance > 8:
+                        mine()
+                    else:
+                        move(Direction.north)
+                else:
+                    move(Direction.south)
+                
+                mine()
                 """;
 
         try {
@@ -54,6 +58,24 @@ public class ParserTest {
         else if (statement instanceof ExpressionStatement expressionStatement) {
             System.out.println(indentation + "ExpressionStatement");
             printExpression(expressionStatement.getExpression(), indent + 2);
+        }
+        else if (statement instanceof IfStatement ifStatement) {
+            System.out.println(indentation + "IfStatement");
+
+            System.out.println(indentation + "  Condition:");
+            printExpression(ifStatement.getCondition(), indent + 4);
+
+            System.out.println(indentation + "  ThenBlock:");
+            for (Statement s : ifStatement.getThenBlock().getStatements()) {
+                printStatement(s, indent + 4);
+            }
+
+            if (ifStatement.getElseBlock() != null) {
+                System.out.println(indentation + "  ElseBlock:");
+                for (Statement s : ifStatement.getElseBlock().getStatements()) {
+                    printStatement(s, indent + 4);
+                }
+            }
         }
     }
 
