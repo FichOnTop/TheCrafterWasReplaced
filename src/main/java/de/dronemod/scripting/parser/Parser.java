@@ -50,6 +50,14 @@ public class Parser {
             if (peekNext().getType() == TokenType.ASSIGN) {
                 return parseAssignment();
             }
+            else if (
+                    peekNext().getType() == TokenType.PLUS_ASSIGN ||
+                            peekNext().getType() == TokenType.MINUS_ASSIGN ||
+                            peekNext().getType() == TokenType.MULTIPLY_ASSIGN ||
+                            peekNext().getType() == TokenType.DIVIDE_ASSIGN
+            ) {
+                return parseCompoundAssignment();
+            }
         }
 
         Expression expression = parseExpression();
@@ -297,6 +305,31 @@ public class Parser {
         }
 
         return expression;
+    }
+
+    private CompoundAssignmentStatement parseCompoundAssignment() {
+        Token variable = consume(TokenType.IDENTIFIER, "Identifier expected");
+
+        if (!match(
+                TokenType.PLUS_ASSIGN,
+                TokenType.MINUS_ASSIGN,
+                TokenType.MULTIPLY_ASSIGN,
+                TokenType.DIVIDE_ASSIGN
+        )) {
+            throw new ParserException(
+                    "Expected compound assignment operator",
+                    peek().getLine(),
+                    peek().getColumn()
+            );
+        }
+
+        Token operator = tokens.get(position - 1);
+
+        return new CompoundAssignmentStatement(
+                variable.getValue(),
+                operator.getType(),
+                parseExpression()
+        );
     }
 
 }

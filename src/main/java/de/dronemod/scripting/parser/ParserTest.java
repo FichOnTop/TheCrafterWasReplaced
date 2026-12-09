@@ -4,7 +4,6 @@ package de.dronemod.scripting.parser;
 import de.dronemod.scripting.lexer.Lexer;
 import de.dronemod.scripting.lexer.Token;
 import de.dronemod.scripting.parser.ast.*;
-import org.apache.commons.compress.harmony.pack200.NewAttributeBands;
 
 import java.util.List;
 
@@ -12,12 +11,13 @@ public class ParserTest {
 
     public static void main(String[] args) {
         String source = """
-                a = True and False
-                b = True or False
-                c = True or False and False
-                d = (True or False) and False
-                e = 5 > 3 and 10 < 20
-                f = not True or False
+                distance = 10
+                distance += 5
+                distance -= 2
+                distance *= 3
+                distance /= 2
+                
+                move(Direction.north)
                 """;
 
         try {
@@ -45,6 +45,11 @@ public class ParserTest {
         if (statement instanceof AssignmentStatement assignment) {
             System.out.println(indentation + "AssignmentStatement (" + assignment.getName() + ")");
             printExpression(assignment.getValue(), indent + 2);
+        }
+        else if (statement instanceof CompoundAssignmentStatement compound) {
+            System.out.println(indentation + "CompoundAssignmentStatement (" + compound.getName() + ")");
+            System.out.println(indentation + "  Operator: " + compound.getOperator());
+            printExpression(compound.getValue(), indent + 2);
         }
         else if (statement instanceof ExpressionStatement expressionStatement) {
             System.out.println(indentation + "ExpressionStatement");
