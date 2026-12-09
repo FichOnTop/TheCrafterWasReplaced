@@ -117,7 +117,7 @@ public class Parser {
     }
 
     private Expression parseExpression() {
-        return parseTerm();
+        return parseOr();
     }
 
     private Expression parsePrimary() {
@@ -243,6 +243,60 @@ public class Parser {
         }
 
         return parsePower();
+    }
+
+    private Expression parseComparison() {
+        Expression expression = parseTerm();
+
+        while (match(
+                TokenType.EQUALS,
+                TokenType.NOT_EQUALS,
+                TokenType.GREATER,
+                TokenType.LESS,
+                TokenType.GREATER_EQUAL,
+                TokenType.LESS_EQUAL
+        )) {
+            Token operator = tokens.get(position - 1);
+            Expression expression2 = parseTerm();
+
+            expression = new BinaryExpression(expression, operator.getType(), expression2);
+        }
+
+        return expression;
+    }
+
+    private Expression parseAnd() {
+        Expression expression = parseComparison();
+
+        while (match(TokenType.AND)) {
+            Token operator = tokens.get(position - 1);
+            Expression expression2 = parseComparison();
+
+            expression = new BinaryExpression(
+                    expression,
+                    operator.getType(),
+                    expression2
+            );
+        }
+
+        return expression;
+    }
+
+    private Expression parseOr() {
+        Expression expression = parseAnd();
+
+        while (match(TokenType.OR)) {
+            Token operator = tokens.get(position - 1);
+            Expression expression2 = parseAnd();
+
+            expression = new BinaryExpression(
+                    expression,
+                    operator.getType(),
+                    expression2
+            );
+        }
+
+        return expression;
     }
 
 }

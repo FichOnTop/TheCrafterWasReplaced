@@ -12,22 +12,12 @@ public class ParserTest {
 
     public static void main(String[] args) {
         String source = """
-                distance = 10
-                name = "Drone"
-                active = True
-                result = 2 + 3 * 4
-                move(Direction.north)
-                result = (2 + 3) * 4
-                a = 2 ** 3
-                b = 2 ** 3 ** 2
-                c = 2 * 3 ** 2
-                d = (2 ** 3) ** 2
-                a = -5
-                b = not True
-                c = --5
-                d = not not True
-                a = -2 ** 2
-                b = (-2) ** 2
+                a = True and False
+                b = True or False
+                c = True or False and False
+                d = (True or False) and False
+                e = 5 > 3 and 10 < 20
+                f = not True or False
                 """;
 
         try {
