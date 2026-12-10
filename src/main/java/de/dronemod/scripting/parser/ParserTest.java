@@ -11,12 +11,9 @@ public class ParserTest {
 
     public static void main(String[] args) {
         String source = """
-                distance = 3
-                
-                while distance > 0:
-                    move(Direction.north)
-                    distance -= 1
-                """;
+                distance = 5
+                )
+                    """;
 
         try {
             Lexer lexer = new Lexer(source);
@@ -95,6 +92,12 @@ public class ParserTest {
             for (Statement s : whileStatement.getBody().getStatements()) {
                 printStatement(s, indent + 4);
             }
+        }
+        else if(statement instanceof BreakStatement breakStatement) {
+            System.out.println(indentation + "BreakStatement");
+        }
+        else if(statement instanceof ContinueStatement continueStatement) {
+            System.out.println(indentation + "ContinueStatement");
         }
     }
 

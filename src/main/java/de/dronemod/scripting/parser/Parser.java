@@ -62,6 +62,14 @@ public class Parser {
             return parseIfStatement();
         }
 
+        if (check(TokenType.BREAK)) {
+            return parseBreakStatement();
+        }
+
+        if (check(TokenType.CONTINUE)) {
+            return parseContinueStatement();
+        }
+
         if (peek().getType() == TokenType.IDENTIFIER) {
             if (peekNext().getType() == TokenType.ASSIGN) {
                 return parseAssignment();
@@ -364,6 +372,14 @@ public class Parser {
 
             skipNewlines();
 
+            if (check(TokenType.EOF)) {
+                throw new ParserException(
+                        "Block not correctly closed",
+                        peek().getLine(),
+                        peek().getColumn()
+                );
+            }
+
             if (check(TokenType.DEDENT)) {
                 break;
             }
@@ -412,6 +428,16 @@ public class Parser {
         consume(TokenType.NEWLINE, "NewLine expected");
         BlockStatement body = parseBlock();
         return new WhileStatement(condition, body);
+    }
+
+    private BreakStatement parseBreakStatement() {
+        consume(TokenType.BREAK, "Break expected");
+        return new BreakStatement();
+    }
+
+    private ContinueStatement parseContinueStatement() {
+        consume(TokenType.CONTINUE, "Continue expected");
+        return new ContinueStatement();
     }
 
 }
