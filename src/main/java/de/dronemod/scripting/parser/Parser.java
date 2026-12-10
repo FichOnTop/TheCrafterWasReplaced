@@ -32,7 +32,9 @@ public class Parser {
             Statement statement = parseStatement();
             statements.add(statement);
 
-            if (!(statement instanceof IfStatement)
+            if (!(statement instanceof IfStatement
+                    || statement instanceof ForStatement
+                    || statement instanceof WhileStatement)
                     && !check(TokenType.NEWLINE)
                     && !check(TokenType.EOF)) {
                 Token token = peek();
@@ -48,6 +50,14 @@ public class Parser {
     }
 
     private Statement parseStatement() {
+        if (check(TokenType.WHILE)) {
+            return parseWhileStatement();
+        }
+
+        if (check(TokenType.FOR)) {
+            return parseForStatement();
+        }
+
         if (check(TokenType.IF)) {
             return parseIfStatement();
         }
@@ -381,6 +391,27 @@ public class Parser {
             elseBlock = parseBlock();
         }
         return new IfStatement(condition, thenBlock, elseBlock);
+    }
+
+    private ForStatement parseForStatement() {
+        consume(TokenType.FOR, "For expected");
+        Token variableToken = consume(TokenType.IDENTIFIER, "Identifier expected");
+        VariableExpression variable = new VariableExpression(variableToken.getValue());
+        consume(TokenType.IN, "In expected");
+        Expression iterable = parseExpression();
+        consume(TokenType.COLON, "Colon expected");
+        consume(TokenType.NEWLINE, "NewLine expected");
+        BlockStatement body = parseBlock();
+        return new ForStatement(variable, iterable, body);
+    }
+
+    private WhileStatement parseWhileStatement() {
+        consume(TokenType.WHILE, "While expected");
+        Expression condition = parseExpression();
+        consume(TokenType.COLON, "Colon expected");
+        consume(TokenType.NEWLINE, "NewLine expected");
+        BlockStatement body = parseBlock();
+        return new WhileStatement(condition, body);
     }
 
 }

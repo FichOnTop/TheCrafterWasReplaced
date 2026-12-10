@@ -11,17 +11,11 @@ public class ParserTest {
 
     public static void main(String[] args) {
         String source = """
-                distance = 10
+                distance = 3
                 
-                if distance > 5:
-                    if distance > 8:
-                        mine()
-                    else:
-                        move(Direction.north)
-                else:
-                    move(Direction.south)
-                
-                mine()
+                while distance > 0:
+                    move(Direction.north)
+                    distance -= 1
                 """;
 
         try {
@@ -75,6 +69,31 @@ public class ParserTest {
                 for (Statement s : ifStatement.getElseBlock().getStatements()) {
                     printStatement(s, indent + 4);
                 }
+            }
+        }
+        else if (statement instanceof ForStatement forStatement) {
+            System.out.println(indentation + "ForStatement");
+
+            System.out.println(indentation + "  Variable:");
+            printExpression(forStatement.getVariable(), indent + 4);
+
+            System.out.println(indentation + "  Iterable:");
+            printExpression(forStatement.getIterable(), indent + 4);
+
+            System.out.println(indentation + "  Body:");
+            for (Statement s : forStatement.getBody().getStatements()) {
+                printStatement(s, indent + 4);
+            }
+        }
+        else if (statement instanceof WhileStatement whileStatement) {
+            System.out.println(indentation + "WhileStatement");
+
+            System.out.println(indentation + "  Condition:");
+            printExpression(whileStatement.getCondition(), indent + 4);
+
+            System.out.println(indentation + "  Body:");
+            for (Statement s : whileStatement.getBody().getStatements()) {
+                printStatement(s, indent + 4);
             }
         }
     }
