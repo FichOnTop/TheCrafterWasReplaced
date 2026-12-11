@@ -49,6 +49,18 @@ public class Interpreter {
                 execute(ifStatement.getElseBlock());
             }
         }
+        else if (statement instanceof WhileStatement whileStatement) {
+            while (true) {
+                Object condition = evaluate(whileStatement.getCondition());
+                if (!(condition instanceof Boolean)) {
+                    throw new RuntimeException("While condition must be a boolean");
+                }
+                if (!(Boolean) condition) {
+                    break;
+                }
+                execute(whileStatement.getBody());
+            }
+        }
     }
 
     private Object evaluate(Expression expression) {

@@ -11,9 +11,10 @@ public class InterpreterTest {
 
     public static void main(String[] args) {
         String source = """
-                a = 10
-                a = 20
-                a = a + 5
+                a = 0
+                
+                while a < 5:
+                    a = a + 1
                 """;
 
         Lexer lexer = new Lexer(source);
