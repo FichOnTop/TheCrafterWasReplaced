@@ -188,12 +188,14 @@ public class Parser {
                         expression = new CallExpression(expression, arguments);
                     }
                     else {
-                        while (!check(TokenType.RIGHT_PAREN)) {
+                        while (true) {
                             arguments.add(parseExpression());
+
                             if (!match(TokenType.COMMA)) {
                                 break;
                             }
                         }
+
                         consume(TokenType.RIGHT_PAREN, "Expected ')'");
                         expression = new CallExpression(expression, arguments);
                     }
@@ -208,7 +210,7 @@ public class Parser {
                 consume(TokenType.RIGHT_PAREN, "Expected ')'");
                 return innerExpression;
             default:
-                throw new ParserException("not a primary Expression", token.getLine(), token.getColumn());
+                throw new ParserException("Expected expression", token.getLine(), token.getColumn());
         }
     }
 
@@ -237,7 +239,7 @@ public class Parser {
             Token operator = peek();
             advance();
 
-            Expression expression2 = parsePower();
+            Expression expression2 = parseUnary();
 
             expression = new BinaryExpression(
                     expression,
@@ -267,7 +269,7 @@ public class Parser {
     }
 
     private Expression parseUnary() {
-        if (match(TokenType.MINUS, TokenType.NOT)) {
+        if (match(TokenType.MINUS)) {
             Token operator = tokens.get(position - 1);
             Expression operand = parseUnary();
 
@@ -297,12 +299,23 @@ public class Parser {
         return expression;
     }
 
+    private Expression parseNot() {
+        if (match(TokenType.NOT)) {
+            Token operator = tokens.get(position - 1);
+            Expression operand = parseNot();
+
+            return new UnaryExpression(operand, operator.getType());
+        }
+
+        return parseComparison();
+    }
+
     private Expression parseAnd() {
-        Expression expression = parseComparison();
+        Expression expression = parseNot();
 
         while (match(TokenType.AND)) {
             Token operator = tokens.get(position - 1);
-            Expression expression2 = parseComparison();
+            Expression expression2 = parseNot();
 
             expression = new BinaryExpression(
                     expression,

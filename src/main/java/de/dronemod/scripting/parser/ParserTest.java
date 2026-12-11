@@ -11,8 +11,16 @@ public class ParserTest {
 
     public static void main(String[] args) {
         String source = """
-                distance = 5
-                )
+                print(not 5 > 3)
+                print(not True and False)
+                print(5 > 3 and 10 < 20)
+                print(not (5 > 3))
+                
+                print(-5)
+                print(-2 * 3)
+                print(-2 ** 2)
+                print((-2) ** 2)
+                print(2 ** -2)
                     """;
 
         try {
