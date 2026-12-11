@@ -27,4 +27,12 @@ public class Environment {
         return variables.get(name);
     }
 
+    public boolean contains(String name) {
+        return variables.containsKey(name);
+    }
+
+    public Map<String, Object> getVariables() {
+        return Map.copyOf(variables);
+    }
+
 }
