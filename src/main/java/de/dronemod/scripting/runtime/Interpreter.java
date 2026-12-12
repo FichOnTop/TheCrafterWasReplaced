@@ -81,6 +81,25 @@ public class Interpreter {
         else if (statement instanceof ExpressionStatement expressionStatement) {
             evaluate(expressionStatement.getExpression());
         }
+        else if (statement instanceof CompoundAssignmentStatement compoundAssignmentStatement) {
+            String variableName = compoundAssignmentStatement.getName();
+            LiteralExpression variableValue = new LiteralExpression(environment.get(variableName));
+            TokenType operator = switch (compoundAssignmentStatement.getOperator()) {
+                case PLUS_ASSIGN -> TokenType.PLUS;
+                case MINUS_ASSIGN -> TokenType.MINUS;
+                case MULTIPLY_ASSIGN -> TokenType.MULTIPLY;
+                case DIVIDE_ASSIGN -> TokenType.DIVIDE;
+                default -> throw new RuntimeException("Unsupported compound operator");
+            };
+            Expression secondValue = compoundAssignmentStatement.getValue();
+            Object result = evaluate(new BinaryExpression(
+                    variableValue,
+                    operator,
+                    secondValue
+            ));
+
+            environment.assign(variableName, result);
+        }
     }
 
     private Object evaluate(Expression expression) {
