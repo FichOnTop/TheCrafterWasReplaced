@@ -3,6 +3,7 @@ package de.dronemod.scripting.runtime;
 import de.dronemod.scripting.parser.ast.*;
 import de.dronemod.scripting.lexer.TokenType;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -60,6 +61,25 @@ public class Interpreter {
                 }
                 execute(whileStatement.getBody());
             }
+        }
+        else if (statement instanceof ForStatement forStatement) {
+            Object iterable = evaluate(forStatement.getIterable());
+            if (iterable instanceof List<?> list) {
+                String variableName = forStatement.getVariable().getName();
+
+                for (Object value : list) {
+                    if (environment.contains(variableName)) {
+                        environment.assign(variableName, value);
+                    }
+                    else {
+                        environment.define(variableName, value);
+                    }
+                    execute(forStatement.getBody());
+                }
+            }
+        }
+        else if (statement instanceof ExpressionStatement expressionStatement) {
+            evaluate(expressionStatement.getExpression());
         }
     }
 
@@ -183,6 +203,43 @@ public class Interpreter {
 
                 default:
                     throw new RuntimeException("Unsupported unary operator");
+            }
+        }
+        else if (expression instanceof CallExpression callExpression) {
+            Expression callee = callExpression.getCallee();
+
+            if (callee instanceof VariableExpression variableExpression) {
+                String functionName = variableExpression.getName();
+
+                if (functionName.equals("range")) {
+                    if (callExpression.getArguments().size() != 1) {
+                        throw new RuntimeException("Expected one argument");
+                    }
+                    Object number = evaluate(callExpression.getArguments().getFirst());
+                    if (number instanceof Integer integer) {
+                        List<Integer> iterable = new ArrayList<>();
+                        int count = 0;
+                        while (count < integer) {
+                            iterable.add(count);
+                            count++;
+                        }
+                        return iterable;
+                    }
+                    else {
+                        throw new RuntimeException("range() argument must be an integer");
+                    }
+                }
+                else if (functionName.equals("print")) {
+                    if (callExpression.getArguments().size() != 1) {
+                        throw new RuntimeException("Expected one argument");
+                    }
+                    Object value = evaluate(callExpression.getArguments().getFirst());
+                    System.out.println(value);
+                    return null;
+                }
+                else {
+                    throw new RuntimeException("Unknown function: " + functionName);
+                }
             }
         }
         throw new RuntimeException("Unsupported expression");
